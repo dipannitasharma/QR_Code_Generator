@@ -11,6 +11,7 @@ const App = () => {
   const [fgColor, setFgColor] = useState("#000000");
   const [bgColor, setBgColor] = useState("#ffffff");
   const [fileName, setFileName] = useState("");
+  const [logoUrl, setLogoUrl] = useState("");
 
 
 
@@ -34,6 +35,8 @@ const App = () => {
                 setBgColor={setBgColor}
                 fileName={fileName}
                 setFileName={setFileName}
+                logoUrl={logoUrl}
+                setLogoUrl={setLogoUrl}
           />
 
           <QRPreview
@@ -42,6 +45,7 @@ const App = () => {
             fgColor={fgColor}
             bgColor={bgColor}
             fileName={fileName}
+            logoUrl={logoUrl}
           />
 
 

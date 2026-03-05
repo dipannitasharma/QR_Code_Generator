@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useRef } from "react";
+import { FiRotateCcw, FiUpload, FiX } from "react-icons/fi";
 
 const QRForm = ({
             qrData,
@@ -10,8 +11,12 @@ const QRForm = ({
             bgColor,
             setBgColor,
             fileName,
-            setFileName
+            setFileName,
+            logoUrl,
+            setLogoUrl,
             }) => {
+            const fileInputRef = useRef(null);
+
             const handleSizeChange = (e) => {
             const value = e.target.value;
 
@@ -36,10 +41,27 @@ const QRForm = ({
             }
             };
 
+            const handleLogoUpload = (e) => {
+              const file = e.target.files[0];
+              if (!file) return;
+              const reader = new FileReader();
+              reader.onload = (ev) => {
+                setLogoUrl(ev.target.result);
+              };
+              reader.readAsDataURL(file);
+            };
+
+            const handleRemoveLogo = () => {
+              setLogoUrl("");
+              if (fileInputRef.current) {
+                fileInputRef.current.value = "";
+              }
+            };
+
 
   return (
   <div
-  className="w-full md:w-[480px] h-[460px]
+  className="w-full md:w-[480px] h-[530px]
              bg-white/10 backdrop-blur-lg
              border border-white/20
              rounded-xl shadow-xl mt-5
@@ -49,12 +71,33 @@ const QRForm = ({
 
 <div className="flex-1 overflow-y-auto custom-scroll p-5 space-y-6 pr-2">
 
-    {/* all inputs and controls here */}
-
-
+    {/* Header with Reset Button */}
+    <div className="flex items-center justify-between">
       <h2 className="text-lg font-semibold tracking-wide">
         Customize Your QR Code
       </h2>
+      <button
+        onClick={() => {
+          setQrData("");
+          setSize(200);
+          setFgColor("#000000");
+          setBgColor("#ffffff");
+          setFileName("");
+          setLogoUrl("");
+          if (fileInputRef.current) {
+            fileInputRef.current.value = "";
+          }
+        }}
+        title="Reset all"
+        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg
+                   bg-white/15 hover:bg-white/25
+                   text-sm text-white/80 hover:text-white
+                   transition duration-300"
+      >
+        <FiRotateCcw size={14} />
+        Reset
+      </button>
+    </div>
 
       {/* Text Input */}
       <div>
@@ -160,25 +203,55 @@ const QRForm = ({
     Leave empty to use default name
   </p>
 </div>
-</div>
 
-     {/* Fixed Reset Button */}
-<div className="p-5 border-t border-white/20">
-  <button
-    onClick={() => {
-      setQrData("");
-      setSize(200);
-      setFgColor("#000000");
-      setBgColor("#ffffff");
-      setFileName("");
-    }}
-    className="w-full py-3 rounded-xl
-               bg-white/20 hover:bg-white/30
-               transition duration-300 font-medium"
-  >
-    Reset
-  </button>
-    </div>
+      {/* Logo Upload */}
+      <div>
+        <label className="block mb-2 text-sm text-white/80">
+          Logo (Center of QR)
+        </label>
+        {!logoUrl ? (
+          <label
+            htmlFor="logo-upload"
+            className="flex items-center justify-center gap-2 w-full p-3 rounded-xl
+                       bg-white/10 border border-dashed border-white/30
+                       text-white/60 hover:bg-white/15 hover:text-white/80
+                       cursor-pointer transition duration-300"
+          >
+            <FiUpload size={16} />
+            <span>Upload Logo Image</span>
+          </label>
+        ) : (
+          <div className="flex items-center gap-3 p-3 rounded-xl bg-white/10 border border-white/30">
+            <img
+              src={logoUrl}
+              alt="Logo preview"
+              className="w-10 h-10 rounded-md object-contain bg-white/20"
+            />
+            <span className="flex-1 text-sm text-white/70 truncate">Logo uploaded</span>
+            <button
+              onClick={handleRemoveLogo}
+              className="p-1.5 rounded-lg bg-white/15 hover:bg-red-500/30
+                         text-white/60 hover:text-red-300
+                         transition duration-300"
+              title="Remove logo"
+            >
+              <FiX size={14} />
+            </button>
+          </div>
+        )}
+        <input
+          ref={fileInputRef}
+          id="logo-upload"
+          type="file"
+          accept="image/*"
+          onChange={handleLogoUpload}
+          className="hidden"
+        />
+        <p className="mt-1 text-xs text-white/50">
+          PNG or JPG recommended. Will be placed in center.
+        </p>
+      </div>
+</div>
     </div>
   );
 };      

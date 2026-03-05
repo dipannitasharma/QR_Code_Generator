@@ -1,6 +1,6 @@
 import React from "react";
 
-const DownloadOptions = ({ size, bgColor, fileName }) => {
+const DownloadOptions = ({ size, bgColor, fileName, logoUrl }) => {
   const handleDownload = (format) => {
     const svg = document.getElementById("qr-code");
     if (!svg) return;
@@ -11,6 +11,7 @@ const DownloadOptions = ({ size, bgColor, fileName }) => {
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
     const img = new Image();
+    img.crossOrigin = "anonymous";
 
     img.onload = function () {
       canvas.width = size;
@@ -21,21 +22,41 @@ const DownloadOptions = ({ size, bgColor, fileName }) => {
         ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
 
-      ctx.drawImage(img, 0, 0);
+      ctx.drawImage(img, 0, 0, size, size);
 
-      const imageFile = canvas.toDataURL(`image/${format}`);
+      const finalize = () => {
+        const imageFile = canvas.toDataURL(`image/${format}`);
+        const cleanName = fileName
+          ? fileName.trim().replace(/[^a-zA-Z0-9-_]/g, "-")
+          : "qr-code";
 
-      const cleanName = fileName
-  ? fileName.trim().replace(/[^a-zA-Z0-9-_]/g, "-")
-  : "qr-code";
+        const link = document.createElement("a");
+        link.href = imageFile;
+        link.download = `${cleanName}.${format === "jpeg" ? "jpg" : "png"}`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      };
 
-
-      const link = document.createElement("a");
-      link.href = imageFile;
-      link.download = `${cleanName}.${format === "jpeg" ? "jpg" : "png"}`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      if (logoUrl) {
+        const logo = new Image();
+        logo.crossOrigin = "anonymous";
+        logo.onload = function () {
+          const logoSize = size * 0.2;
+          const padding = 4;
+          const x = (size - logoSize) / 2;
+          const y = (size - logoSize) / 2;
+          // Draw white background behind logo
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(x - padding, y - padding, logoSize + padding * 2, logoSize + padding * 2);
+          ctx.drawImage(logo, x, y, logoSize, logoSize);
+          finalize();
+        };
+        logo.onerror = finalize;
+        logo.src = logoUrl;
+      } else {
+        finalize();
+      }
     };
 
     img.src =
